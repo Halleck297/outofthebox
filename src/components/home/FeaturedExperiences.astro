@@ -1,0 +1,42 @@
+---
+import type { ExperienceCard as ExperienceCardType } from '@/sanity/types';
+import ExperienceCard from '@/components/experiences/ExperienceCard.astro';
+import Button from '@/components/ui/Button.astro';
+
+interface Props {
+  experiences: ExperienceCardType[];
+}
+
+const { experiences } = Astro.props;
+---
+
+<section class="featured-experiences section-padding bg-white">
+  <div class="container-wide">
+    <header class="text-center mb-12">
+      <h2 class="font-serif text-3xl md:text-4xl text-stone-900 mb-4">
+        Featured Experiences
+      </h2>
+      <p class="text-stone-600 max-w-2xl mx-auto">
+        Discover curated experiences that go beyond the ordinary. Each one designed around authentic encounters and local knowledge.
+      </p>
+    </header>
+
+    {experiences.length > 0 ? (
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
+        {experiences.map((experience) => (
+          <ExperienceCard experience={experience} />
+        ))}
+      </div>
+    ) : (
+      <div class="text-center py-12 text-stone-500 mb-12">
+        <p>Our featured experiences will be showcased here soon.</p>
+      </div>
+    )}
+
+    <div class="text-center">
+      <Button href="/experiences" variant="outline">
+        Explore All Experiences
+      </Button>
+    </div>
+  </div>
+</section>

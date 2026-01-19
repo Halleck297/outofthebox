@@ -1,0 +1,11 @@
+# OutOfTheBox Tours - robots.txt
+# https://outofthebox.tours
+
+User-agent: *
+Allow: /
+
+# Sitemap
+Sitemap: https://outofthebox.tours/sitemap-index.xml
+
+# Disallow studio access from search engines
+Disallow: /studio

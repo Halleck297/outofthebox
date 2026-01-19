@@ -1,0 +1,72 @@
+---
+import type { ExperienceCard as ExperienceCardType } from '@/sanity/types';
+import { themeLabels } from '@/sanity/types';
+import { urlFor } from '@/sanity/client';
+import Tag from '@/components/ui/Tag.astro';
+
+interface Props {
+  experience: ExperienceCardType;
+  showGuides?: boolean;
+  class?: string;
+}
+
+const { experience, showGuides = true, class: className = '' } = Astro.props;
+
+const imageUrl = experience.featuredImage?.asset
+  ? urlFor(experience.featuredImage).width(600).height(400).format('webp').quality(80).url()
+  : null;
+
+const themeLabel = themeLabels[experience.theme] || experience.theme;
+---
+
+<a
+  href={`/experiences/${experience.slug}`}
+  class:list={['experience-card block group', className]}
+>
+  <article>
+    <!-- Image -->
+    <div class="relative overflow-hidden aspect-[3/2] bg-stone-100 mb-4">
+      {imageUrl ? (
+        <img
+          src={imageUrl}
+          alt={experience.featuredImage?.alt || experience.title}
+          loading="lazy"
+          decoding="async"
+          class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+        />
+      ) : (
+        <div class="w-full h-full flex items-center justify-center text-stone-400">
+          <span class="text-4xl">✨</span>
+        </div>
+      )}
+      <div class="absolute top-4 left-4">
+        <Tag variant="accent">{themeLabel}</Tag>
+      </div>
+    </div>
+
+    <!-- Content -->
+    <div>
+      <h3 class="font-serif text-xl text-stone-900 mb-2 group-hover:text-terracotta transition-colors">
+        {experience.title}
+      </h3>
+
+      {experience.excerpt && (
+        <p class="text-stone-600 text-sm mb-3 line-clamp-2">
+          {experience.excerpt}
+        </p>
+      )}
+
+      {experience.destination && (
+        <p class="text-xs text-stone-500 mb-2">
+          {experience.destination.name}
+        </p>
+      )}
+
+      {showGuides && experience.guides && experience.guides.length > 0 && (
+        <p class="text-xs text-stone-500">
+          with {experience.guides.map((g) => g.name).join(', ')}
+        </p>
+      )}
+    </div>
+  </article>
+</a>

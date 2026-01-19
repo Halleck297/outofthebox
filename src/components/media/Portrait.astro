@@ -1,0 +1,58 @@
+---
+import type { SanityImage } from '@/sanity/types';
+import { urlFor } from '@/sanity/client';
+
+interface Props {
+  image: SanityImage;
+  name?: string;
+  size?: 'sm' | 'md' | 'lg' | 'xl';
+  class?: string;
+}
+
+const {
+  image,
+  name,
+  size = 'md',
+  class: className = '',
+} = Astro.props;
+
+if (!image?.asset) {
+  return null;
+}
+
+const sizes = {
+  sm: { dimension: 80, width: 160 },
+  md: { dimension: 120, width: 240 },
+  lg: { dimension: 200, width: 400 },
+  xl: { dimension: 300, width: 600 },
+};
+
+const { dimension, width } = sizes[size];
+
+const src = urlFor(image)
+  .width(width)
+  .height(Math.round(width * (4 / 3)))
+  .format('webp')
+  .quality(85)
+  .url();
+
+const lqip = image.asset?.metadata?.lqip;
+---
+
+<div
+  class:list={[
+    'portrait overflow-hidden bg-stone-100',
+    `w-[${dimension}px] h-[${Math.round(dimension * (4 / 3))}px]`,
+    className,
+  ]}
+  style={`width: ${dimension}px; height: ${Math.round(dimension * (4 / 3))}px;`}
+>
+  <img
+    src={src}
+    alt={image.alt || name || 'Portrait'}
+    loading="lazy"
+    decoding="async"
+    class="w-full h-full object-cover"
+    style={lqip ? `background-image: url(${lqip}); background-size: cover;` : undefined}
+  />
+</div>

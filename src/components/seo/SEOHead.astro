@@ -1,0 +1,72 @@
+---
+interface Props {
+  title: string;
+  description: string;
+  ogImage?: string;
+  noIndex?: boolean;
+  canonicalUrl?: string;
+  schema?: object;
+  type?: 'website' | 'article';
+}
+
+const {
+  title,
+  description,
+  ogImage,
+  noIndex = false,
+  canonicalUrl,
+  schema,
+  type = 'website',
+} = Astro.props;
+
+const siteUrl = import.meta.env.SITE_URL || 'https://outofthebox.tours';
+const defaultOgImage = `${siteUrl}/og-default.jpg`;
+const resolvedOgImage = ogImage || defaultOgImage;
+---
+
+<!-- Primary Meta Tags -->
+<title>{title}</title>
+<meta name="title" content={title} />
+<meta name="description" content={description} />
+
+<!-- Canonical URL -->
+{canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+
+<!-- Robots -->
+{noIndex && <meta name="robots" content="noindex, nofollow" />}
+
+<!-- Open Graph / Facebook -->
+<meta property="og:type" content={type} />
+<meta property="og:url" content={canonicalUrl} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:image" content={resolvedOgImage} />
+<meta property="og:site_name" content="OutOfTheBox Tours" />
+
+<!-- Twitter -->
+<meta property="twitter:card" content="summary_large_image" />
+<meta property="twitter:url" content={canonicalUrl} />
+<meta property="twitter:title" content={title} />
+<meta property="twitter:description" content={description} />
+<meta property="twitter:image" content={resolvedOgImage} />
+
+<!-- Schema.org JSON-LD -->
+{schema && (
+  <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+)}
+
+<!-- Default Organization Schema -->
+{!schema && (
+  <script type="application/ld+json" set:html={JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "TravelAgency",
+    "name": "OutOfTheBox Tours",
+    "description": "A curated collective of local guides creating authentic, out-of-the-box travel experiences.",
+    "url": siteUrl,
+    "areaServed": {
+      "@type": "Place",
+      "name": "Tuscany, Italy"
+    },
+    "slogan": "You don't choose a tour. You choose who walks with you."
+  })} />
+)}

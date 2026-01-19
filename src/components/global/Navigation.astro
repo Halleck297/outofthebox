@@ -1,0 +1,117 @@
+---
+const navItems = [
+  { href: '/collective', label: 'The Collective' },
+  { href: '/guides', label: 'Guides' },
+  { href: '/experiences', label: 'Experiences' },
+  { href: '/destinations', label: 'Destinations' },
+  { href: '/manifesto', label: 'Manifesto' },
+  { href: '/contact', label: 'Contact' },
+];
+
+const currentPath = Astro.url.pathname;
+---
+
+<nav class="main-nav" aria-label="Main navigation">
+  <!-- Desktop Navigation -->
+  <ul class="hidden md:flex items-center gap-8">
+    {navItems.map((item) => (
+      <li>
+        <a
+          href={item.href}
+          class:list={[
+            'nav-link text-sm uppercase tracking-wider transition-colors',
+            currentPath.startsWith(item.href)
+              ? 'text-terracotta'
+              : 'text-stone-600 hover:text-stone-900',
+          ]}
+        >
+          {item.label}
+        </a>
+      </li>
+    ))}
+  </ul>
+
+  <!-- Mobile Navigation Toggle -->
+  <button
+    type="button"
+    class="mobile-nav-toggle md:hidden p-2 -mr-2"
+    aria-expanded="false"
+    aria-controls="mobile-nav"
+    aria-label="Open navigation menu"
+  >
+    <svg
+      class="hamburger-icon w-6 h-6"
+      fill="none"
+      stroke="currentColor"
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+    >
+      <path
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="1.5"
+        d="M4 6h16M4 12h16M4 18h16"
+      />
+    </svg>
+    <svg
+      class="close-icon w-6 h-6 hidden"
+      fill="none"
+      stroke="currentColor"
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+    >
+      <path
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="1.5"
+        d="M6 18L18 6M6 6l12 12"
+      />
+    </svg>
+  </button>
+
+  <!-- Mobile Navigation Panel -->
+  <div
+    id="mobile-nav"
+    class="mobile-nav-panel hidden fixed inset-0 top-[72px] bg-stone-50 z-40 md:hidden"
+  >
+    <ul class="flex flex-col p-6 gap-4">
+      {navItems.map((item) => (
+        <li>
+          <a
+            href={item.href}
+            class:list={[
+              'block py-3 text-lg border-b border-stone-200',
+              currentPath.startsWith(item.href)
+                ? 'text-terracotta'
+                : 'text-stone-700',
+            ]}
+          >
+            {item.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</nav>
+
+<script>
+  const toggle = document.querySelector('.mobile-nav-toggle');
+  const panel = document.getElementById('mobile-nav');
+  const hamburger = document.querySelector('.hamburger-icon');
+  const closeIcon = document.querySelector('.close-icon');
+
+  if (toggle && panel && hamburger && closeIcon) {
+    toggle.addEventListener('click', () => {
+      const isExpanded = toggle.getAttribute('aria-expanded') === 'true';
+      toggle.setAttribute('aria-expanded', (!isExpanded).toString());
+      toggle.setAttribute(
+        'aria-label',
+        isExpanded ? 'Open navigation menu' : 'Close navigation menu'
+      );
+      panel.classList.toggle('hidden');
+      hamburger.classList.toggle('hidden');
+      closeIcon.classList.toggle('hidden');
+      document.body.classList.toggle('overflow-hidden');
+    });
+  }
+</script>

@@ -1,0 +1,73 @@
+---
+import PageLayout from '@/layouts/PageLayout.astro';
+import ExperienceCard from '@/components/experiences/ExperienceCard.astro';
+import { client } from '@/sanity/client';
+import { allExperiencesGroupedQuery } from '@/sanity/queries';
+import { themeLabels } from '@/sanity/types';
+
+const data = await client.fetch(allExperiencesGroupedQuery);
+const { themes, experiences } = data;
+
+// Group experiences by theme
+const experiencesByTheme: Record<string, any[]> = {};
+themes?.forEach((theme: string) => {
+  experiencesByTheme[theme] = experiences?.filter((e: any) => e.theme === theme) || [];
+});
+
+// Order themes for display
+const themeOrder = ['florence', 'art-craft', 'food-wine', 'nature', 'history', 'local-life', 'hidden-gems'];
+const orderedThemes = themeOrder.filter((t) => experiencesByTheme[t]?.length > 0);
+---
+
+<PageLayout
+  title="Experiences"
+  description="Discover curated travel experiences with OutOfTheBox Tours. From art and craftsmanship to food and wine, nature and slow travel to hidden gems."
+  pageTitle="Experiences"
+  pageSubtitle="Curated encounters designed around authentic local knowledge."
+>
+  <section class="section-padding bg-white">
+    <div class="container-wide">
+      {orderedThemes.length > 0 ? (
+        <div class="space-y-20">
+          {orderedThemes.map((theme) => (
+            <div id={theme}>
+              <header class="mb-8">
+                <h2 class="font-serif text-2xl md:text-3xl text-stone-900">
+                  {themeLabels[theme] || theme}
+                </h2>
+              </header>
+              <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                {experiencesByTheme[theme].map((experience: any) => (
+                  <ExperienceCard experience={experience} />
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div class="text-center py-16">
+          <p class="text-stone-500 text-lg mb-4">Our experiences are being curated.</p>
+          <p class="text-stone-400">Check back soon to discover what we have in store.</p>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <!-- Theme Navigation (sticky on desktop) -->
+  {orderedThemes.length > 1 && (
+    <nav class="hidden lg:block fixed right-8 top-1/2 -translate-y-1/2 z-40">
+      <ul class="space-y-2 text-right">
+        {orderedThemes.map((theme) => (
+          <li>
+            <a
+              href={`#${theme}`}
+              class="text-sm text-stone-400 hover:text-stone-900 transition-colors"
+            >
+              {themeLabels[theme] || theme}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )}
+</PageLayout>

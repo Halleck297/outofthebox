@@ -1,0 +1,172 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PortableText from '@/components/content/PortableText.astro';
+import ResponsiveImage from '@/components/media/ResponsiveImage.astro';
+import GuideCard from '@/components/guides/GuideCard.astro';
+import ExperienceCard from '@/components/experiences/ExperienceCard.astro';
+import Button from '@/components/ui/Button.astro';
+import { client } from '@/sanity/client';
+import { destinationSlugsQuery, destinationBySlugQuery } from '@/sanity/queries';
+import { getGuidesByTerritory } from '@/data/guides';
+import type { Destination } from '@/sanity/types';
+
+export async function getStaticPaths() {
+  const slugs = await client.fetch(destinationSlugsQuery);
+  return slugs.map((slug: string) => ({ params: { slug } }));
+}
+
+const { slug } = Astro.params;
+const destination: Destination = await client.fetch(destinationBySlugQuery, { slug });
+
+// Get guides from static data by territory slug
+const guidesInTerritory = slug ? getGuidesByTerritory(slug) : [];
+
+if (!destination) {
+  return Astro.redirect('/404');
+}
+
+const seoTitle = destination.seo?.metaTitle || destination.name;
+const seoDescription = destination.seo?.metaDescription || destination.shortDescription || `Discover ${destination.name} with OutOfTheBox Tours.`;
+
+const siteUrl = import.meta.env.SITE_URL || 'https://outofthebox.tours';
+
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "TouristDestination",
+  "@id": `${siteUrl}/destinations/${destination.slug}#destination`,
+  "name": destination.name,
+  "description": destination.shortDescription,
+  "image": destination.heroImage?.asset?.url,
+  "url": `${siteUrl}/destinations/${destination.slug}`,
+  "containedInPlace": destination.region ? {
+    "@type": "Place",
+    "name": destination.region
+  } : undefined
+};
+---
+
+<BaseLayout
+  title={seoTitle}
+  description={seoDescription}
+  ogImage={destination.seo?.ogImageUrl || destination.heroImage?.asset?.url}
+  schema={schema}
+>
+  <article>
+    <!-- Hero -->
+    {destination.heroImage && (
+      <section class="relative">
+        <div class="aspect-[21/9] max-h-[50vh]">
+          <ResponsiveImage
+            image={destination.heroImage}
+            aspectRatio="auto"
+            sizes="100vw"
+            priority
+            class="w-full h-full"
+          />
+        </div>
+      </section>
+    )}
+
+    <!-- Title Section -->
+    <section class="section-padding bg-white">
+      <div class="container-narrow">
+        {destination.region && (
+          <p class="text-sm uppercase tracking-wider text-stone-500 mb-2">
+            {destination.region}
+          </p>
+        )}
+
+        <h1 class="font-serif text-4xl md:text-5xl lg:text-6xl text-stone-900 mb-6">
+          {destination.name}
+        </h1>
+
+        {destination.shortDescription && (
+          <p class="text-xl text-stone-600 leading-relaxed">
+            {destination.shortDescription}
+          </p>
+        )}
+      </div>
+    </section>
+
+    <!-- Editorial Description -->
+    {destination.editorialDescription && (
+      <section class="section-padding bg-stone-50">
+        <div class="container-narrow">
+          <PortableText value={destination.editorialDescription} />
+        </div>
+      </section>
+    )}
+
+    <!-- Cultural Notes -->
+    {destination.culturalNotes && (
+      <section class="section-padding bg-white">
+        <div class="container-narrow">
+          <h2 class="font-serif text-3xl text-stone-900 mb-8">Cultural Notes</h2>
+          <PortableText value={destination.culturalNotes} />
+        </div>
+      </section>
+    )}
+
+    <!-- Gallery -->
+    {destination.gallery && destination.gallery.length > 0 && (
+      <section class="section-padding bg-stone-50">
+        <div class="container-wide">
+          <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {destination.gallery.map((image) => (
+              <ResponsiveImage
+                image={image}
+                aspectRatio="landscape"
+                sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+              />
+            ))}
+          </div>
+        </div>
+      </section>
+    )}
+
+    <!-- Guides in this Territory -->
+    {guidesInTerritory.length > 0 && (
+      <section class="section-padding bg-white">
+        <div class="container-wide">
+          <h2 class="font-serif text-3xl text-stone-900 mb-8">
+            Guides in {destination.name}
+          </h2>
+          <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {guidesInTerritory.map((guide) => (
+              <GuideCard guide={guide} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )}
+
+    <!-- Experiences in this Territory -->
+    {destination.experiences && destination.experiences.length > 0 && (
+      <section class="section-padding bg-stone-50">
+        <div class="container-wide">
+          <h2 class="font-serif text-3xl text-stone-900 mb-8">
+            Experiences in {destination.name}
+          </h2>
+          <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {destination.experiences.map((experience) => (
+              <ExperienceCard experience={experience} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )}
+
+    <!-- CTA -->
+    <section class="section-padding bg-stone-900 text-white">
+      <div class="container-narrow text-center">
+        <h2 class="font-serif text-3xl mb-6">Explore {destination.name} with a local</h2>
+        <p class="text-stone-300 mb-8 max-w-lg mx-auto">
+          Tell us what interests you about {destination.name}, and we'll connect you with the right guide.
+        </p>
+        <Button href="/contact" variant="outline" size="lg" class="border-white text-white hover:bg-white hover:text-stone-900">
+          Start a Conversation
+        </Button>
+      </div>
+    </section>
+  </article>
+</BaseLayout>

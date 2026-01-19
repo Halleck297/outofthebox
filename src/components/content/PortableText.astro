@@ -1,0 +1,59 @@
+---
+import { toHTML } from '@portabletext/to-html';
+import type { PortableTextBlock as PTBlock } from '@/sanity/types';
+import { urlFor } from '@/sanity/client';
+
+interface Props {
+  value: PTBlock[] | undefined;
+  class?: string;
+}
+
+const { value, class: className = '' } = Astro.props;
+
+if (!value || value.length === 0) {
+  return null;
+}
+
+// Custom serializers for Portable Text
+const components = {
+  types: {
+    imageWithAlt: ({ value }: { value: any }) => {
+      if (!value?.asset) return '';
+      const src = urlFor(value).width(1200).format('webp').quality(80).url();
+      const caption = value.caption ? `<figcaption class="mt-2 text-sm text-stone-500 italic text-center">${value.caption}</figcaption>` : '';
+      return `<figure class="my-8"><img src="${src}" alt="${value.alt || ''}" class="w-full" loading="lazy" />${caption}</figure>`;
+    },
+    pullQuote: ({ value }: { value: any }) => {
+      const attribution = value.attribution
+        ? `<p class="pull-quote-attribution">&mdash; ${value.attribution}</p>`
+        : '';
+      return `<aside class="pull-quote">"${value.quote}"${attribution}</aside>`;
+    },
+  },
+  marks: {
+    link: ({ children, value }: { children: string; value: any }) => {
+      const target = value.openInNewTab ? ' target="_blank" rel="noopener noreferrer"' : '';
+      return `<a href="${value.href}"${target}>${children}</a>`;
+    },
+  },
+  block: {
+    h2: ({ children }: { children: string }) => `<h2>${children}</h2>`,
+    h3: ({ children }: { children: string }) => `<h3>${children}</h3>`,
+    h4: ({ children }: { children: string }) => `<h4>${children}</h4>`,
+    normal: ({ children }: { children: string }) => `<p>${children}</p>`,
+    blockquote: ({ children }: { children: string }) => `<blockquote>${children}</blockquote>`,
+  },
+  list: {
+    bullet: ({ children }: { children: string }) => `<ul>${children}</ul>`,
+    number: ({ children }: { children: string }) => `<ol>${children}</ol>`,
+  },
+  listItem: {
+    bullet: ({ children }: { children: string }) => `<li>${children}</li>`,
+    number: ({ children }: { children: string }) => `<li>${children}</li>`,
+  },
+};
+
+const html = toHTML(value, { components });
+---
+
+<div class:list={['portable-text prose-editorial', className]} set:html={html} />

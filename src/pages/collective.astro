@@ -1,0 +1,89 @@
+---
+import PageLayout from '@/layouts/PageLayout.astro';
+import Button from '@/components/ui/Button.astro';
+import { siteSettings } from '@/data/guides';
+---
+
+<PageLayout
+  title="The Collective"
+  description="Discover the philosophy behind OutOfTheBox Tours - a curated collective of independent local guides who believe in authentic, human-centered travel."
+  pageTitle="The Collective"
+  pageSubtitle="Why we exist, what we believe, and how we choose who walks with you."
+>
+  <!-- Philosophy Section -->
+  <section class="section-padding bg-white">
+    <div class="container-narrow">
+      <h2 class="font-serif text-3xl text-stone-900 mb-8">Our Philosophy</h2>
+
+      <div class="prose-editorial">
+        {siteSettings.collectivePhilosophy.map((paragraph) => (
+          <p>{paragraph}</p>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Values Section -->
+  <section class="section-padding bg-stone-50">
+    <div class="container-narrow">
+      <h2 class="font-serif text-3xl text-stone-900 mb-12 text-center">What We Believe</h2>
+
+      <div class="grid md:grid-cols-2 gap-8">
+        {siteSettings.collectiveValues.map((value) => (
+          <div class="p-6 bg-white border border-stone-200">
+            <h3 class="font-serif text-xl text-stone-900 mb-3">{value.title}</h3>
+            <p class="text-stone-600">{value.description}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Selection Section -->
+  <section class="section-padding bg-white">
+    <div class="container-narrow">
+      <h2 class="font-serif text-3xl text-stone-900 mb-8">How We Choose Our Guides</h2>
+
+      <div class="prose-editorial">
+        {siteSettings.collectiveSelection.map((paragraph) => (
+          <p>{paragraph}</p>
+        ))}
+        <p>
+          We look for guides who:
+        </p>
+        <ul>
+          <li>Have deep roots in their territory</li>
+          <li>Approach guiding as a craft, not just a job</li>
+          <li>Create space for questions, detours, and unexpected discoveries</li>
+          <li>See travelers as guests, not customers</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Founder Note -->
+  <section class="section-padding bg-stone-100">
+    <div class="container-narrow">
+      <h2 class="font-serif text-3xl text-stone-900 mb-8">A Note from the Founder</h2>
+
+      <div class="prose-editorial">
+        {siteSettings.founderNote.map((paragraph) => (
+          <p>{paragraph}</p>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="section-padding bg-white">
+    <div class="container-narrow text-center">
+      <h2 class="font-serif text-3xl text-stone-900 mb-6">Ready to meet our guides?</h2>
+      <p class="text-stone-600 mb-8 max-w-lg mx-auto">
+        Explore the people who make OutOfTheBox Tours special.
+      </p>
+      <Button href="/guides" variant="primary" size="lg">
+        Meet Our Guides
+      </Button>
+    </div>
+  </section>
+</PageLayout>

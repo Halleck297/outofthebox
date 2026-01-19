@@ -1,0 +1,41 @@
+---
+import type { Experience } from '@/sanity/types';
+import { themeLabels } from '@/sanity/types';
+
+interface Props {
+  experience: Experience;
+}
+
+const { experience } = Astro.props;
+const siteUrl = import.meta.env.SITE_URL || 'https://outofthebox.tours';
+
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "TouristTrip",
+  "@id": `${siteUrl}/experiences/${experience.slug}#trip`,
+  "name": experience.title,
+  "description": experience.excerpt,
+  "image": experience.featuredImage?.asset?.url,
+  "url": `${siteUrl}/experiences/${experience.slug}`,
+  "touristType": [themeLabels[experience.theme] || experience.theme, "Cultural tourism"],
+  "provider": experience.guides?.map((g) => ({
+    "@type": "Person",
+    "name": g.name,
+    "url": `${siteUrl}/guides/${g.slug}`
+  })),
+  "itinerary": experience.destination ? {
+    "@type": "ItemList",
+    "itemListElement": [{
+      "@type": "ListItem",
+      "position": 1,
+      "item": {
+        "@type": "TouristDestination",
+        "name": experience.destination.name,
+        "url": `${siteUrl}/destinations/${experience.destination.slug}`
+      }
+    }]
+  } : undefined
+};
+---
+
+<script type="application/ld+json" set:html={JSON.stringify(schema)} />

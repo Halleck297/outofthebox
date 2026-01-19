@@ -1,0 +1,41 @@
+---
+import PageLayout from '@/layouts/PageLayout.astro';
+import DestinationCard from '@/components/destinations/DestinationCard.astro';
+import { client } from '@/sanity/client';
+import { allDestinationsQuery } from '@/sanity/queries';
+
+const destinations = await client.fetch(allDestinationsQuery);
+---
+
+<PageLayout
+  title="Destinations"
+  description="Explore the territories where OutOfTheBox Tours guides share their local knowledge. From Tuscany to beyond, discover places through the eyes of those who call them home."
+  pageTitle="Destinations"
+  pageSubtitle="Places as cultural contexts, not just locations."
+>
+  <section class="section-padding bg-white">
+    <div class="container-wide">
+      <div class="prose-editorial max-w-2xl mb-12">
+        <p>
+          We don't think of destinations as collections of attractions to check off. We see them as living cultures—places with stories, traditions, and communities that have evolved over centuries.
+        </p>
+        <p>
+          Each destination in our collective is represented by guides who have deep roots there. They don't just know the history—they've lived it.
+        </p>
+      </div>
+
+      {destinations && destinations.length > 0 ? (
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {destinations.map((destination: any) => (
+            <DestinationCard destination={destination} />
+          ))}
+        </div>
+      ) : (
+        <div class="text-center py-16">
+          <p class="text-stone-500 text-lg mb-4">Our destinations are being added.</p>
+          <p class="text-stone-400">We're starting with Tuscany and expanding from there.</p>
+        </div>
+      )}
+    </div>
+  </section>
+</PageLayout>

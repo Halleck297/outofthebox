@@ -1,0 +1,64 @@
+---
+import type { SanityImage } from '@/sanity/types';
+import { urlFor } from '@/sanity/client';
+
+interface Props {
+  image: SanityImage;
+  sizes?: string;
+  widths?: number[];
+  aspectRatio?: 'portrait' | 'landscape' | 'square' | 'auto';
+  class?: string;
+  loading?: 'lazy' | 'eager';
+  priority?: boolean;
+}
+
+const {
+  image,
+  sizes = '100vw',
+  widths = [400, 800, 1200, 1600],
+  aspectRatio = 'auto',
+  class: className = '',
+  loading = 'lazy',
+  priority = false,
+} = Astro.props;
+
+if (!image?.asset) {
+  return null;
+}
+
+const aspectRatioClasses = {
+  portrait: 'aspect-[3/4]',
+  landscape: 'aspect-[16/9]',
+  square: 'aspect-square',
+  auto: '',
+};
+
+// Generate srcset for responsive images
+const srcset = widths
+  .map((w) => `${urlFor(image).width(w).format('webp').quality(80).url()} ${w}w`)
+  .join(', ');
+
+// Default src for browsers that don't support srcset
+const src = urlFor(image).width(800).format('webp').quality(80).url();
+
+// Get LQIP for placeholder
+const lqip = image.asset?.metadata?.lqip;
+---
+
+<figure class:list={['responsive-image overflow-hidden', aspectRatioClasses[aspectRatio], className]}>
+  <img
+    src={src}
+    srcset={srcset}
+    sizes={sizes}
+    alt={image.alt || ''}
+    loading={priority ? 'eager' : loading}
+    decoding={priority ? 'sync' : 'async'}
+    class="w-full h-full object-cover"
+    style={lqip ? `background-image: url(${lqip}); background-size: cover;` : undefined}
+  />
+  {image.caption && (
+    <figcaption class="mt-2 text-sm text-stone-500 italic">
+      {image.caption}
+    </figcaption>
+  )}
+</figure>

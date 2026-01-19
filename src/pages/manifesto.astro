@@ -1,0 +1,114 @@
+---
+import EditorialLayout from '@/layouts/EditorialLayout.astro';
+import Button from '@/components/ui/Button.astro';
+import { siteSettings } from '@/data/guides';
+
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Our Manifesto",
+  "author": {
+    "@type": "Organization",
+    "name": "OutOfTheBox Tours"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "OutOfTheBox Tours"
+  }
+};
+---
+
+<EditorialLayout
+  title="Manifesto"
+  description="Our vision of travel: rejecting mass tourism, embracing human connection, and celebrating the art of slow, meaningful exploration."
+  articleTitle="Our Manifesto"
+  schema={schema}
+>
+  <p>
+    <strong>We believe that travel should transform you.</strong>
+  </p>
+
+  <p>
+    Not through the accumulation of passport stamps or the collection of selfies at famous landmarks—but through genuine encounters with people, places, and ideas that challenge your assumptions and expand your understanding of the world.
+  </p>
+
+  <h2>Against Mass Tourism</h2>
+
+  <p>
+    Somewhere along the way, travel became a product. It was packaged, optimized, and sold in convenient, pre-digestible portions. The result? Cities overrun by visitors who never really see them. Neighborhoods transformed into theme-park versions of themselves. Local communities displaced by short-term rentals and tourist traps.
+  </p>
+
+  <p>
+    We reject this model. Not because we're against tourism—we've built our lives around sharing our homes with travelers. But because we believe there's a better way.
+  </p>
+
+  <h2>The Primacy of People</h2>
+
+  <p>
+    The most memorable travel experiences aren't about places—they're about people. The artisan who explains the craft passed down through generations. The chef who sources ingredients from the same farmers their grandmother used. The guide who shows you the neighborhood they grew up in, with all its stories and secrets.
+  </p>
+
+  <p>
+    This is why we've built a collective of guides, not a catalog of tours. When you travel with us, you're not choosing a product. You're choosing a person—someone who will share their knowledge, their passion, and their perspective with you.
+  </p>
+
+  <h2>Depth Over Breadth</h2>
+
+  <p>
+    We live in an age of "highlights" and "must-sees." Travel has become a checklist, a race to cover as much ground as possible. But what do you really remember from that whirlwind tour? What did you learn? What did you feel?
+  </p>
+
+  <p>
+    We believe in going deep, not wide. In spending three hours in one neighborhood instead of three minutes at ten attractions. In asking questions, following tangents, and allowing space for the unexpected.
+  </p>
+
+  <h2>Time as a Gift</h2>
+
+  <p>
+    Slow travel isn't about moving slowly—it's about being present. It's about giving yourself permission to linger, to wonder, to get lost. It's about recognizing that the best experiences often happen when you stop trying to optimize every moment.
+  </p>
+
+  <p>
+    When you travel with our guides, you're not on a schedule. You're on a journey. And journeys, by their nature, require time.
+  </p>
+
+  <h2>Respect for Place</h2>
+
+  <p>
+    Every place we visit is someone's home. The streets we walk, the shops we enter, the communities we observe—they all exist independently of our desire to see them. We're guests, and we should act like it.
+  </p>
+
+  <p>
+    Our guides know their territories intimately. They know which places welcome visitors and which prefer to be left alone. They know how to move through a neighborhood without disrupting it. And they share this knowledge with every traveler who joins them.
+  </p>
+
+  <h2>The Art of Local Knowledge</h2>
+
+  <p>
+    There's a difference between information and knowledge. Information can be found in any guidebook or on any website. Knowledge comes from lived experience—from years of walking the same streets, talking to the same shopkeepers, watching a place change and grow.
+  </p>
+
+  <p>
+    Our guides offer knowledge. They share not just what they know, but how they know it. They tell stories that can't be found online. They introduce you to people who don't appear in any travel guide.
+  </p>
+
+  <h2>A Different Way to Travel</h2>
+
+  <p>
+    This is our manifesto. Not a set of rules, but a declaration of values. We believe that travel can be more than consumption—it can be connection. It can be growth. It can be a genuine encounter with the unfamiliar.
+  </p>
+
+  <p>
+    We've built OutOfTheBox Tours for travelers who share this belief. For those who want more than a checklist. For those who understand that the best travel experiences can't be packaged or optimized—only discovered.
+  </p>
+
+  <p>
+    <em>Welcome to the collective.</em>
+  </p>
+
+  <div class="mt-16 text-center not-prose">
+    <Button href="/guides" variant="primary" size="lg">
+      Meet Our Guides
+    </Button>
+  </div>
+</EditorialLayout>

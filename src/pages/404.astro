@@ -1,0 +1,30 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Button from '@/components/ui/Button.astro';
+---
+
+<BaseLayout
+  title="Page Not Found"
+  description="The page you're looking for doesn't exist."
+  noIndex={true}
+>
+  <section class="section-padding bg-stone-50 min-h-[60vh] flex items-center">
+    <div class="container-narrow text-center">
+      <p class="text-6xl mb-4">🧭</p>
+      <h1 class="font-serif text-4xl md:text-5xl text-stone-900 mb-6">
+        Lost your way?
+      </h1>
+      <p class="text-xl text-stone-600 mb-8 max-w-md mx-auto">
+        The page you're looking for doesn't exist. But that's okay—getting lost is part of the adventure.
+      </p>
+      <div class="flex flex-wrap gap-4 justify-center">
+        <Button href="/" variant="primary">
+          Return Home
+        </Button>
+        <Button href="/guides" variant="outline">
+          Meet Our Guides
+        </Button>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

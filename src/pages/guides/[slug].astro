@@ -1,0 +1,206 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Tag from '@/components/ui/Tag.astro';
+import Badge from '@/components/ui/Badge.astro';
+import Button from '@/components/ui/Button.astro';
+import { guides, getGuideBySlug, languageLabels, type Guide } from '@/data/guides';
+
+// Territory display names
+const territoryLabels: Record<string, string> = {
+  florence: 'Florence',
+  tuscany: 'Tuscany',
+  chianti: 'Chianti',
+  siena: 'Siena',
+};
+
+export function getStaticPaths() {
+  return guides.map((guide) => ({
+    params: { slug: guide.slug },
+  }));
+}
+
+const { slug } = Astro.params;
+const guide = getGuideBySlug(slug as string);
+
+if (!guide) {
+  return Astro.redirect('/404');
+}
+
+const seoTitle = guide.name;
+const seoDescription = guide.shortBio || guide.tagline || `Meet ${guide.name}, a local guide with OutOfTheBox Tours.`;
+
+const siteUrl = import.meta.env.SITE_URL || 'https://outofthebox.tours';
+
+// Person Schema.org markup
+const personSchema = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "@id": `${siteUrl}/guides/${guide.slug}#person`,
+  "name": guide.name,
+  "description": guide.shortBio || guide.tagline,
+  "image": guide.portrait?.src?.startsWith('http') ? guide.portrait.src : `${siteUrl}${guide.portrait?.src}`,
+  "url": `${siteUrl}/guides/${guide.slug}`,
+  "jobTitle": "Local Tour Guide",
+  "worksFor": {
+    "@type": "Organization",
+    "name": "OutOfTheBox Tours",
+    "url": siteUrl
+  },
+  "knowsLanguage": guide.languages?.map((l) => ({
+    "@type": "Language",
+    "name": languageLabels[l.language] || l.language
+  })),
+  "areaServed": guide.territories?.map((t) => ({
+    "@type": "Place",
+    "name": territoryLabels[t] || t
+  }))
+};
+---
+
+<BaseLayout
+  title={seoTitle}
+  description={seoDescription}
+  ogImage={guide.portrait?.src?.startsWith('http') ? guide.portrait.src : undefined}
+  schema={personSchema}
+>
+  <article>
+    <!-- Hero Section -->
+    <section class="section-padding bg-stone-50">
+      <div class="container-wide">
+        <div class="grid lg:grid-cols-2 gap-12 items-start">
+          <!-- Portrait -->
+          <div>
+            {guide.portrait?.src && (
+              <div class="aspect-[3/4] bg-stone-200 overflow-hidden">
+                <img
+                  src={guide.portrait.src}
+                  alt={guide.portrait.alt || guide.name}
+                  class="w-full h-full object-cover"
+                  loading="eager"
+                />
+              </div>
+            )}
+          </div>
+
+          <!-- Info -->
+          <div class="lg:py-8">
+            <h1 class="font-serif text-4xl md:text-5xl text-stone-900 mb-4">
+              {guide.name}
+            </h1>
+
+            {guide.tagline && (
+              <p class="text-xl text-stone-600 mb-6 italic">
+                "{guide.tagline}"
+              </p>
+            )}
+
+            <!-- Territories -->
+            {guide.territories && guide.territories.length > 0 && (
+              <div class="mb-6">
+                <h2 class="text-sm uppercase tracking-wider text-stone-500 mb-2">Territories</h2>
+                <div class="flex flex-wrap gap-2">
+                  {guide.territories.map((territory) => (
+                    <a href={`/destinations/${territory}`}>
+                      <Tag variant="default" size="md">{territoryLabels[territory] || territory}</Tag>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <!-- Languages -->
+            {guide.languages && guide.languages.length > 0 && (
+              <div class="mb-6">
+                <h2 class="text-sm uppercase tracking-wider text-stone-500 mb-2">Languages</h2>
+                <div class="flex flex-wrap gap-2">
+                  {guide.languages.map((lang) => (
+                    <Badge>
+                      {languageLabels[lang.language] || lang.language}
+                      {lang.proficiency === 'native' && <span class="ml-1 text-xs">(Native)</span>}
+                    </Badge>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {guide.shortBio && (
+              <p class="text-stone-600 leading-relaxed mb-8">
+                {guide.shortBio}
+              </p>
+            )}
+
+            <Button href="/contact" variant="secondary">
+              Design an experience with {guide.name.split(' ')[0]}
+            </Button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Full Biography -->
+    {guide.fullBio && guide.fullBio.length > 0 && (
+      <section class="section-padding bg-white">
+        <div class="container-narrow">
+          <h2 class="font-serif text-3xl text-stone-900 mb-8">About {guide.name.split(' ')[0]}</h2>
+          <div class="prose-editorial">
+            {guide.fullBio.map((paragraph) => (
+              <p>{paragraph}</p>
+            ))}
+          </div>
+        </div>
+      </section>
+    )}
+
+    <!-- Guiding Style -->
+    {guide.guidingStyle && guide.guidingStyle.length > 0 && (
+      <section class="section-padding bg-stone-50">
+        <div class="container-narrow">
+          <h2 class="font-serif text-3xl text-stone-900 mb-8">My Way of Guiding</h2>
+          <div class="prose-editorial">
+            {guide.guidingStyle.map((paragraph) => (
+              <p>{paragraph}</p>
+            ))}
+          </div>
+        </div>
+      </section>
+    )}
+
+    <!-- Testimonials -->
+    {guide.testimonials && guide.testimonials.length > 0 && (
+      <section class="section-padding bg-white">
+        <div class="container-narrow">
+          <h2 class="font-serif text-3xl text-stone-900 mb-12 text-center">What Travelers Say</h2>
+          <div class="space-y-8">
+            {guide.testimonials.map((testimonial) => (
+              <blockquote class="pull-quote">
+                "{testimonial.quote}"
+                {(testimonial.author || testimonial.location) && (
+                  <p class="pull-quote-attribution">
+                    {testimonial.author}
+                    {testimonial.location && <span> — {testimonial.location}</span>}
+                  </p>
+                )}
+              </blockquote>
+            ))}
+          </div>
+        </div>
+      </section>
+    )}
+
+    <!-- Note about experiences - these come from Sanity -->
+    <!-- TODO: Fetch experiences by slug from Sanity where guide is linked -->
+
+    <!-- CTA -->
+    <section class="section-padding bg-stone-900 text-white">
+      <div class="container-narrow text-center">
+        <h2 class="font-serif text-3xl mb-6">Ready to explore with {guide.name.split(' ')[0]}?</h2>
+        <p class="text-stone-300 mb-8 max-w-lg mx-auto">
+          Every experience is customized. Tell us what interests you, and we'll design something together.
+        </p>
+        <Button href="/contact" variant="outline" size="lg" class="border-white text-white hover:bg-white hover:text-stone-900">
+          Start a Conversation
+        </Button>
+      </div>
+    </section>
+  </article>
+</BaseLayout>

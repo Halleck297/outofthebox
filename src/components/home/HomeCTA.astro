@@ -1,0 +1,29 @@
+---
+import Button from '@/components/ui/Button.astro';
+
+interface Props {
+  heading?: string;
+  text?: string;
+}
+
+const {
+  heading = 'Design your experience with us',
+  text = "Every journey begins with a conversation. Tell us what moves you, and we'll connect you with the guide who can make it happen.",
+} = Astro.props;
+---
+
+<section class="home-cta section-padding bg-stone-100">
+  <div class="container-narrow text-center">
+    <h2 class="font-serif text-3xl md:text-4xl text-stone-900 mb-6">
+      {heading}
+    </h2>
+
+    <p class="text-stone-600 text-lg mb-8 max-w-xl mx-auto">
+      {text}
+    </p>
+
+    <Button href="/contact" variant="secondary" size="lg">
+      Start a Conversation
+    </Button>
+  </div>
+</section>

@@ -1,0 +1,139 @@
+---
+import PageLayout from '@/layouts/PageLayout.astro';
+import GuideCard from '@/components/guides/GuideCard.astro';
+import { getAllGuides, getAllTerritories, getAllLanguages, languageLabels } from '@/data/guides';
+
+const guides = getAllGuides();
+const allTerritories = getAllTerritories();
+const allLanguages = getAllLanguages();
+
+// Territory display names
+const territoryLabels: Record<string, string> = {
+  florence: 'Florence',
+  tuscany: 'Tuscany',
+  chianti: 'Chianti',
+  siena: 'Siena',
+  // Add more as needed
+};
+---
+
+<PageLayout
+  title="Our Guides"
+  description="Meet the local guides of OutOfTheBox Tours. Independent experts who share their passion, knowledge, and unique perspective on the places they call home."
+  pageTitle="Our Guides"
+  pageSubtitle="Meet the people who will walk with you."
+>
+  <section class="section-padding bg-white">
+    <div class="container-wide">
+      <!-- Filters (only show if multiple options) -->
+      {(allTerritories.length > 1 || allLanguages.length > 1) && (
+        <div class="mb-12 flex flex-wrap gap-4 items-center" id="filters">
+          <span class="text-sm text-stone-500">Filter by:</span>
+
+          {allTerritories.length > 1 && (
+            <select
+              id="territory-filter"
+              class="px-4 py-2 border border-stone-300 text-sm bg-white focus:outline-none focus:border-terracotta"
+            >
+              <option value="">All Territories</option>
+              {allTerritories.map((territory) => (
+                <option value={territory}>{territoryLabels[territory] || territory}</option>
+              ))}
+            </select>
+          )}
+
+          {allLanguages.length > 1 && (
+            <select
+              id="language-filter"
+              class="px-4 py-2 border border-stone-300 text-sm bg-white focus:outline-none focus:border-terracotta"
+            >
+              <option value="">All Languages</option>
+              {allLanguages.map((lang) => (
+                <option value={lang}>{languageLabels[lang] || lang}</option>
+              ))}
+            </select>
+          )}
+
+          <button
+            id="clear-filters"
+            class="text-sm text-terracotta hover:underline hidden"
+          >
+            Clear filters
+          </button>
+        </div>
+      )}
+
+      <!-- Guide Grid -->
+      <div id="guide-list">
+        {guides.length > 0 ? (
+          <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {guides.map((guide) => (
+              <div
+                class="guide-card-wrapper"
+                data-territories={guide.territories.join(',')}
+                data-languages={guide.languages.map(l => l.language).join(',')}
+              >
+                <GuideCard guide={guide} />
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p class="text-stone-500 text-center py-12">Our guides will be featured here soon.</p>
+        )}
+      </div>
+
+      <!-- No Results Message -->
+      <p id="no-results" class="hidden text-center text-stone-500 py-12">
+        No guides match your current filters.
+      </p>
+    </div>
+  </section>
+</PageLayout>
+
+<script>
+  const territoryFilter = document.getElementById('territory-filter') as HTMLSelectElement | null;
+  const languageFilter = document.getElementById('language-filter') as HTMLSelectElement | null;
+  const clearButton = document.getElementById('clear-filters');
+  const guideCards = document.querySelectorAll('.guide-card-wrapper');
+  const noResults = document.getElementById('no-results');
+
+  function filterGuides() {
+    const selectedTerritory = territoryFilter?.value || '';
+    const selectedLanguage = languageFilter?.value || '';
+
+    let visibleCount = 0;
+
+    guideCards.forEach((card) => {
+      const territories = card.getAttribute('data-territories') || '';
+      const languages = card.getAttribute('data-languages') || '';
+
+      const matchesTerritory = !selectedTerritory || territories.includes(selectedTerritory);
+      const matchesLanguage = !selectedLanguage || languages.includes(selectedLanguage);
+
+      if (matchesTerritory && matchesLanguage) {
+        (card as HTMLElement).style.display = '';
+        visibleCount++;
+      } else {
+        (card as HTMLElement).style.display = 'none';
+      }
+    });
+
+    if (noResults) {
+      noResults.classList.toggle('hidden', visibleCount > 0);
+    }
+
+    if (clearButton) {
+      clearButton.classList.toggle('hidden', !selectedTerritory && !selectedLanguage);
+    }
+  }
+
+  function clearFilters() {
+    if (territoryFilter) territoryFilter.value = '';
+    if (languageFilter) languageFilter.value = '';
+    filterGuides();
+  }
+
+  territoryFilter?.addEventListener('change', filterGuides);
+  languageFilter?.addEventListener('change', filterGuides);
+  clearButton?.addEventListener('click', clearFilters);
+</script>

@@ -1,0 +1,37 @@
+---
+import type { Guide } from '@/sanity/types';
+import { languageLabels } from '@/sanity/types';
+
+interface Props {
+  guide: Guide;
+}
+
+const { guide } = Astro.props;
+const siteUrl = import.meta.env.SITE_URL || 'https://outofthebox.tours';
+
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "@id": `${siteUrl}/guides/${guide.slug}#person`,
+  "name": guide.name,
+  "description": guide.shortBio || guide.tagline,
+  "image": guide.portrait?.asset?.url,
+  "url": `${siteUrl}/guides/${guide.slug}`,
+  "jobTitle": "Local Tour Guide",
+  "worksFor": {
+    "@type": "Organization",
+    "name": "OutOfTheBox Tours",
+    "url": siteUrl
+  },
+  "knowsLanguage": guide.languages?.map((l) => ({
+    "@type": "Language",
+    "name": languageLabels[l.language] || l.language
+  })),
+  "areaServed": guide.territories?.map((t) => ({
+    "@type": "Place",
+    "name": t.name
+  }))
+};
+---
+
+<script type="application/ld+json" set:html={JSON.stringify(schema)} />

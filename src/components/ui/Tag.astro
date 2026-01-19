@@ -1,0 +1,35 @@
+---
+interface Props {
+  variant?: 'default' | 'muted' | 'accent';
+  size?: 'sm' | 'md';
+  class?: string;
+}
+
+const {
+  variant = 'default',
+  size = 'sm',
+  class: className = '',
+} = Astro.props;
+
+const variants = {
+  default: 'bg-stone-100 text-stone-700',
+  muted: 'bg-stone-50 text-stone-500',
+  accent: 'bg-terracotta/10 text-terracotta',
+};
+
+const sizes = {
+  sm: 'px-2 py-1 text-xs',
+  md: 'px-3 py-1.5 text-sm',
+};
+
+const classes = [
+  'inline-block uppercase tracking-wider font-sans',
+  variants[variant],
+  sizes[size],
+  className,
+].join(' ');
+---
+
+<span class={classes}>
+  <slot />
+</span>

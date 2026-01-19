@@ -1,0 +1,28 @@
+---
+import type { GuideCard as GuideCardType } from '@/sanity/types';
+import GuideCard from './GuideCard.astro';
+
+interface Props {
+  guides: GuideCardType[];
+  columns?: 2 | 3 | 4;
+  class?: string;
+}
+
+const { guides, columns = 3, class: className = '' } = Astro.props;
+
+const gridCols = {
+  2: 'md:grid-cols-2',
+  3: 'md:grid-cols-2 lg:grid-cols-3',
+  4: 'md:grid-cols-2 lg:grid-cols-4',
+};
+---
+
+{guides.length > 0 ? (
+  <div class:list={['grid gap-8', gridCols[columns], className]}>
+    {guides.map((guide) => (
+      <GuideCard guide={guide} />
+    ))}
+  </div>
+) : (
+  <p class="text-stone-500 text-center py-12">No guides found.</p>
+)}

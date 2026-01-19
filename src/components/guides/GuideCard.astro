@@ -1,0 +1,87 @@
+---
+import type { Guide } from '@/data/guides';
+import { languageLabels } from '@/data/guides';
+import Tag from '@/components/ui/Tag.astro';
+
+interface Props {
+  guide: Guide;
+  variant?: 'default' | 'featured';
+  class?: string;
+}
+
+const { guide, variant = 'default', class: className = '' } = Astro.props;
+
+// Territory display names
+const territoryLabels: Record<string, string> = {
+  florence: 'Florence',
+  tuscany: 'Tuscany',
+  chianti: 'Chianti',
+  siena: 'Siena',
+};
+
+const territories = guide.territories?.slice(0, 2) || [];
+const languages = guide.languages?.slice(0, 3) || [];
+---
+
+<a
+  href={`/guides/${guide.slug}`}
+  class:list={[
+    'guide-card block group',
+    variant === 'featured' ? 'featured' : '',
+    className,
+  ]}
+>
+  <article>
+    <!-- Portrait -->
+    <div class="relative overflow-hidden aspect-[3/4] bg-stone-100 mb-4">
+      {guide.portrait?.src ? (
+        <img
+          src={guide.portrait.src}
+          alt={guide.portrait.alt || guide.name}
+          loading="lazy"
+          decoding="async"
+          class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+        />
+      ) : (
+        <div class="w-full h-full flex items-center justify-center text-stone-400">
+          <span class="text-4xl">👤</span>
+        </div>
+      )}
+    </div>
+
+    <!-- Content -->
+    <div>
+      <h3 class="font-serif text-xl text-stone-900 mb-1 group-hover:text-terracotta transition-colors">
+        {guide.name}
+      </h3>
+
+      {guide.tagline && (
+        <p class="text-stone-600 text-sm mb-3 line-clamp-2">
+          {guide.tagline}
+        </p>
+      )}
+
+      <!-- Territories -->
+      {territories.length > 0 && (
+        <div class="flex flex-wrap gap-2 mb-2">
+          {territories.map((territory) => (
+            <Tag variant="muted">{territoryLabels[territory] || territory}</Tag>
+          ))}
+        </div>
+      )}
+
+      <!-- Languages -->
+      {languages.length > 0 && (
+        <p class="text-xs text-stone-500">
+          {languages.map((l) => languageLabels[l.language] || l.language).join(' · ')}
+        </p>
+      )}
+    </div>
+  </article>
+</a>
+
+<style>
+  .guide-card.featured {
+    /* Featured variant styling if needed */
+  }
+</style>

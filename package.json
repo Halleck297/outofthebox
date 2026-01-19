@@ -1,0 +1,37 @@
+{
+  "name": "outofthebox-tours",
+  "type": "module",
+  "version": "1.0.0",
+  "description": "OutOfTheBox Tours - A curated collective of local guides",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "sanity:dev": "sanity dev",
+    "sanity:build": "sanity build",
+    "sanity:deploy": "sanity deploy",
+    "lint": "astro check && tsc --noEmit"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.2.1",
+    "@portabletext/to-html": "^2.0.13",
+    "@sanity/astro": "^3.2.4",
+    "@sanity/client": "^7.6.0",
+    "@sanity/icons": "^3.5.3",
+    "@sanity/image-url": "^1.1.0",
+    "@sanity/vision": "^3.70.0",
+    "astro": "^5.1.1",
+    "react": "^19.2.3",
+    "react-dom": "^19.2.3",
+    "sanity": "^3.70.0",
+    "styled-components": "^6.3.8"
+  },
+  "devDependencies": {
+    "@tailwindcss/typography": "^0.5.15",
+    "@tailwindcss/vite": "^4.0.0",
+    "@types/node": "^22.10.5",
+    "tailwindcss": "^4.0.0",
+    "typescript": "^5.7.2"
+  }
+}

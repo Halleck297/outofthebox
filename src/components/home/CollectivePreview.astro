@@ -1,0 +1,42 @@
+---
+import type { Guide } from '@/data/guides';
+import GuideCard from '@/components/guides/GuideCard.astro';
+import Button from '@/components/ui/Button.astro';
+
+interface Props {
+  guides: Guide[];
+}
+
+const { guides } = Astro.props;
+---
+
+<section class="collective-preview section-padding bg-stone-50">
+  <div class="container-wide">
+    <header class="text-center mb-12">
+      <h2 class="font-serif text-3xl md:text-4xl text-stone-900 mb-4">
+        The Collective
+      </h2>
+      <p class="text-stone-600 max-w-2xl mx-auto">
+        Meet the local guides who will walk with you. Each one handpicked for their passion, knowledge, and authentic connection to their territory.
+      </p>
+    </header>
+
+    {guides.length > 0 ? (
+      <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
+        {guides.map((guide) => (
+          <GuideCard guide={guide} variant="featured" />
+        ))}
+      </div>
+    ) : (
+      <div class="text-center py-12 text-stone-500 mb-12">
+        <p>Our guides will be featured here soon.</p>
+      </div>
+    )}
+
+    <div class="text-center">
+      <Button href="/guides" variant="primary">
+        Meet All Guides
+      </Button>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,62 @@
+---
+import Button from '@/components/ui/Button.astro';
+
+interface Props {
+  tagline: string;
+  subclaim?: string;
+  backgroundImage?: string;  // Optional path to background image
+}
+
+const { tagline, subclaim, backgroundImage } = Astro.props;
+---
+
+<section class="hero relative min-h-[80vh] flex items-center">
+  {backgroundImage ? (
+    <div
+      class="absolute inset-0 bg-cover bg-center"
+      style={`background-image: url(${backgroundImage})`}
+    >
+      <div class="absolute inset-0 bg-gradient-to-b from-transparent via-stone-900/20 to-stone-900/60" />
+    </div>
+  ) : (
+    <div class="absolute inset-0 bg-stone-100" />
+  )}
+
+  <div class="relative z-10 min-h-[80vh] flex items-center w-full">
+    <div class="container-wide py-20">
+      <div class="max-w-3xl">
+        <h1
+          class:list={[
+            'font-serif text-4xl md:text-5xl lg:text-6xl leading-tight mb-6',
+            backgroundImage ? 'text-white' : 'text-stone-900',
+          ]}
+        >
+          {tagline}
+        </h1>
+        {subclaim && (
+          <p
+            class:list={[
+              'text-lg md:text-xl mb-8 max-w-2xl',
+              backgroundImage ? 'text-stone-200' : 'text-stone-600',
+            ]}
+          >
+            {subclaim}
+          </p>
+        )}
+        <div class="flex flex-wrap gap-4">
+          <Button href="/guides" variant="primary" size="lg">
+            Meet Our Guides
+          </Button>
+          <Button
+            href="/experiences"
+            variant="outline"
+            size="lg"
+            class={backgroundImage ? 'border-white text-white hover:bg-white hover:text-stone-900' : ''}
+          >
+            Explore Experiences
+          </Button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

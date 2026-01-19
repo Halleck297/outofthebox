@@ -1,0 +1,57 @@
+---
+import PageLayout from '@/layouts/PageLayout.astro';
+import ContactForm from '@/components/forms/ContactForm.astro';
+import { siteSettings } from '@/data/guides';
+---
+
+<PageLayout
+  title="Contact"
+  description="Start a conversation with OutOfTheBox Tours. Tell us about your travel dreams, and we'll connect you with the right guide."
+  pageTitle="Let's Talk"
+  pageSubtitle="Every journey begins with a conversation."
+>
+  <section class="section-padding bg-white">
+    <div class="container-wide">
+      <div class="grid lg:grid-cols-2 gap-16">
+        <!-- Left Column: Intro -->
+        <div>
+          <div class="prose-editorial">
+            {siteSettings.contactIntro.map((paragraph) => (
+              <p>{paragraph}</p>
+            ))}
+            <p>
+              Maybe we'll connect you with a guide who specializes in exactly what you're looking for. Maybe we'll suggest something you hadn't considered. Maybe we'll just have a great conversation about travel.
+            </p>
+            <p>
+              Either way, there's no obligation. Just an open door.
+            </p>
+          </div>
+
+          <div class="mt-8 p-6 bg-stone-50 border border-stone-200">
+            <h3 class="font-serif text-lg text-stone-900 mb-3">What to Expect</h3>
+            <p class="text-stone-600 text-sm">{siteSettings.contactExpectations}</p>
+          </div>
+
+          {siteSettings.socialLinks.email && (
+            <div class="mt-8">
+              <p class="text-stone-600 text-sm">
+                Prefer email? Reach us directly at{' '}
+                <a href={`mailto:${siteSettings.socialLinks.email}`} class="text-terracotta hover:underline">
+                  {siteSettings.socialLinks.email}
+                </a>
+              </p>
+            </div>
+          )}
+        </div>
+
+        <!-- Right Column: Form -->
+        <div>
+          <div class="bg-stone-50 p-8 md:p-10 border border-stone-200">
+            <h2 class="font-serif text-2xl text-stone-900 mb-6">Send Us a Message</h2>
+            <ContactForm />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</PageLayout>

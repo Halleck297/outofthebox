@@ -1,0 +1,181 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PortableText from '@/components/content/PortableText.astro';
+import ResponsiveImage from '@/components/media/ResponsiveImage.astro';
+import GuideCard from '@/components/guides/GuideCard.astro';
+import ExperienceCard from '@/components/experiences/ExperienceCard.astro';
+import Tag from '@/components/ui/Tag.astro';
+import Button from '@/components/ui/Button.astro';
+import TouristTripSchema from '@/components/seo/TouristTripSchema.astro';
+import { client } from '@/sanity/client';
+import { experienceSlugsQuery, experienceBySlugQuery } from '@/sanity/queries';
+import { themeLabels } from '@/sanity/types';
+import { getGuideBySlug } from '@/data/guides';
+import type { Experience } from '@/sanity/types';
+
+export async function getStaticPaths() {
+  const slugs = await client.fetch(experienceSlugsQuery);
+  return slugs.map((slug: string) => ({ params: { slug } }));
+}
+
+const { slug } = Astro.params;
+const experience: Experience = await client.fetch(experienceBySlugQuery, { slug });
+
+if (!experience) {
+  return Astro.redirect('/404');
+}
+
+// Get guides from static data using guideSlugs
+const experienceGuides = (experience.guideSlugs || [])
+  .map((guideSlug) => getGuideBySlug(guideSlug))
+  .filter((g): g is NonNullable<typeof g> => g !== undefined);
+
+const seoTitle = experience.seo?.metaTitle || experience.title;
+const seoDescription = experience.seo?.metaDescription || experience.excerpt || `Discover ${experience.title} with OutOfTheBox Tours.`;
+const themeLabel = themeLabels[experience.theme] || experience.theme;
+---
+
+<BaseLayout
+  title={seoTitle}
+  description={seoDescription}
+  ogImage={experience.seo?.ogImageUrl || experience.featuredImage?.asset?.url}
+>
+  <TouristTripSchema experience={experience} />
+
+  <article>
+    <!-- Hero -->
+    <section class="relative">
+      {experience.featuredImage && (
+        <div class="aspect-[21/9] max-h-[60vh]">
+          <ResponsiveImage
+            image={experience.featuredImage}
+            aspectRatio="auto"
+            sizes="100vw"
+            priority
+            class="w-full h-full"
+          />
+        </div>
+      )}
+    </section>
+
+    <!-- Title Section -->
+    <section class="section-padding bg-white">
+      <div class="container-narrow">
+        <div class="mb-4">
+          <Tag variant="accent" size="md">{themeLabel}</Tag>
+        </div>
+
+        <h1 class="font-serif text-4xl md:text-5xl text-stone-900 mb-6">
+          {experience.title}
+        </h1>
+
+        {experience.destination && (
+          <p class="text-stone-500 mb-6">
+            <a href={`/destinations/${experience.destination.slug}`} class="hover:text-terracotta">
+              {experience.destination.name}
+            </a>
+          </p>
+        )}
+
+        {experience.excerpt && (
+          <p class="text-xl text-stone-600 leading-relaxed">
+            {experience.excerpt}
+          </p>
+        )}
+      </div>
+    </section>
+
+    <!-- Story -->
+    {experience.story && (
+      <section class="section-padding bg-stone-50">
+        <div class="container-narrow">
+          <h2 class="font-serif text-3xl text-stone-900 mb-8">The Story</h2>
+          <PortableText value={experience.story} />
+        </div>
+      </section>
+    )}
+
+    <!-- Cultural Context -->
+    {experience.context && (
+      <section class="section-padding bg-white">
+        <div class="container-narrow">
+          <h2 class="font-serif text-3xl text-stone-900 mb-8">Cultural Context</h2>
+          <PortableText value={experience.context} />
+        </div>
+      </section>
+    )}
+
+    <!-- Adaptability Note -->
+    {experience.adaptabilityNote && (
+      <section class="py-8 bg-stone-100">
+        <div class="container-narrow">
+          <div class="p-6 border border-stone-300 bg-white">
+            <h3 class="font-serif text-lg text-stone-900 mb-2">Customizable Experience</h3>
+            <p class="text-stone-600">{experience.adaptabilityNote}</p>
+          </div>
+        </div>
+      </section>
+    )}
+
+    <!-- Gallery -->
+    {experience.gallery && experience.gallery.length > 0 && (
+      <section class="section-padding bg-white">
+        <div class="container-wide">
+          <h2 class="font-serif text-3xl text-stone-900 mb-8">Gallery</h2>
+          <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {experience.gallery.map((image) => (
+              <ResponsiveImage
+                image={image}
+                aspectRatio="landscape"
+                sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+              />
+            ))}
+          </div>
+        </div>
+      </section>
+    )}
+
+    <!-- Guides -->
+    {experienceGuides.length > 0 && (
+      <section class="section-padding bg-stone-50">
+        <div class="container-wide">
+          <h2 class="font-serif text-3xl text-stone-900 mb-8">
+            {experienceGuides.length === 1 ? 'Your Guide' : 'Your Guides'}
+          </h2>
+          <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {experienceGuides.map((guide) => (
+              <GuideCard guide={guide} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )}
+
+    <!-- Related Experiences -->
+    {experience.relatedExperiences && experience.relatedExperiences.length > 0 && (
+      <section class="section-padding bg-white">
+        <div class="container-wide">
+          <h2 class="font-serif text-3xl text-stone-900 mb-8">Similar Experiences</h2>
+          <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {experience.relatedExperiences.map((related) => (
+              <ExperienceCard experience={related} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )}
+
+    <!-- CTA -->
+    <section class="section-padding bg-stone-900 text-white">
+      <div class="container-narrow text-center">
+        <h2 class="font-serif text-3xl mb-6">Let's build this experience together</h2>
+        <p class="text-stone-300 mb-8 max-w-lg mx-auto">
+          Every journey is customized to your interests, pace, and curiosity. Tell us what moves you.
+        </p>
+        <Button href="/contact" variant="outline" size="lg" class="border-white text-white hover:bg-white hover:text-stone-900">
+          Start a Conversation
+        </Button>
+      </div>
+    </section>
+  </article>
+</BaseLayout>

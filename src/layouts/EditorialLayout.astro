@@ -1,0 +1,48 @@
+---
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  ogImage?: string;
+  noIndex?: boolean;
+  canonicalUrl?: string;
+  schema?: object;
+  articleTitle?: string;
+}
+
+const {
+  title,
+  description,
+  ogImage,
+  noIndex,
+  canonicalUrl,
+  schema,
+  articleTitle,
+} = Astro.props;
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  ogImage={ogImage}
+  noIndex={noIndex}
+  canonicalUrl={canonicalUrl}
+  schema={schema}
+>
+  <article class="section-padding">
+    <div class="container-narrow">
+      {articleTitle && (
+        <header class="mb-12 md:mb-16 text-center">
+          <h1 class="text-4xl md:text-5xl lg:text-6xl font-serif text-stone-900 leading-tight">
+            {articleTitle}
+          </h1>
+        </header>
+      )}
+
+      <div class="prose-editorial">
+        <slot />
+      </div>
+    </div>
+  </article>
+</BaseLayout>

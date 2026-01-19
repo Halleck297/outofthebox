@@ -1,0 +1,19 @@
+---
+interface Props {
+  class?: string;
+}
+
+const { class: className = '' } = Astro.props;
+---
+
+<a href="/" class:list={['logo-link inline-block', className]} aria-label="OutOfTheBox Tours - Home">
+  <span class="font-serif text-xl md:text-2xl text-stone-900 tracking-tight">
+    <span class="font-normal">OutOfThe</span><span class="italic">Box</span>
+  </span>
+</a>
+
+<style>
+  .logo-link:hover span {
+    color: var(--color-terracotta);
+  }
+</style>

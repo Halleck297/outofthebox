@@ -1,0 +1,70 @@
+---
+import Button from '@/components/ui/Button.astro';
+
+interface Props {
+  heading?: string;
+  paragraphs?: string[];
+  backgroundImage?: string;
+}
+
+const { heading = 'Our Home: Tuscany', paragraphs, backgroundImage } = Astro.props;
+
+const defaultParagraphs = [
+  "Tuscany is where our story begins. It's where our founder, a native Florentine, first discovered the magic of sharing local knowledge with curious travelers.",
+  'From the cobblestone streets of Florence to the rolling hills of Chianti, from artisan workshops to family-owned vineyards, Tuscany remains the heart of our collective.',
+];
+
+const content = paragraphs && paragraphs.length > 0 ? paragraphs : defaultParagraphs;
+---
+
+<section class="tuscany-focus relative">
+  {backgroundImage ? (
+    <div class="relative min-h-[60vh]">
+      <div
+        class="absolute inset-0 bg-cover bg-center"
+        style={`background-image: url(${backgroundImage})`}
+      >
+        <div class="absolute inset-0 bg-stone-900/60" />
+      </div>
+      <div class="relative z-10 section-padding">
+        <div class="container-wide">
+          <div class="max-w-2xl">
+            <h2 class="font-serif text-3xl md:text-4xl text-white mb-6">
+              {heading}
+            </h2>
+
+            <div class="text-stone-200 space-y-4 mb-8">
+              {content.map((paragraph) => (
+                <p>{paragraph}</p>
+              ))}
+            </div>
+
+            <Button href="/destinations/tuscany" variant="outline" class="border-white text-white hover:bg-white hover:text-stone-900">
+              Discover Tuscany
+            </Button>
+          </div>
+        </div>
+      </div>
+    </div>
+  ) : (
+    <div class="section-padding bg-stone-800">
+      <div class="container-wide">
+        <div class="max-w-2xl">
+          <h2 class="font-serif text-3xl md:text-4xl text-white mb-6">
+            {heading}
+          </h2>
+
+          <div class="text-stone-300 space-y-4 mb-8">
+            {content.map((paragraph) => (
+              <p>{paragraph}</p>
+            ))}
+          </div>
+
+          <Button href="/destinations/tuscany" variant="outline" class="border-white text-white hover:bg-white hover:text-stone-900">
+            Discover Tuscany
+          </Button>
+        </div>
+      </div>
+    </div>
+  )}
+</section>

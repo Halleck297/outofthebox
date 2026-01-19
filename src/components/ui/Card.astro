@@ -1,0 +1,36 @@
+---
+interface Props {
+  href?: string;
+  class?: string;
+  padding?: 'none' | 'sm' | 'md' | 'lg';
+  hover?: boolean;
+}
+
+const {
+  href,
+  class: className = '',
+  padding = 'md',
+  hover = true,
+} = Astro.props;
+
+const paddingStyles = {
+  none: '',
+  sm: 'p-4',
+  md: 'p-6',
+  lg: 'p-8',
+};
+
+const baseStyles = 'block bg-white border border-stone-200';
+const hoverStyles = hover ? 'transition-shadow duration-200 hover:shadow-lg' : '';
+const classes = [baseStyles, paddingStyles[padding], hoverStyles, className].join(' ');
+---
+
+{href ? (
+  <a href={href} class={classes}>
+    <slot />
+  </a>
+) : (
+  <div class={classes}>
+    <slot />
+  </div>
+)}

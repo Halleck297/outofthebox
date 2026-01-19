@@ -1,0 +1,63 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Hero from '@/components/home/Hero.astro';
+import IntroSection from '@/components/home/IntroSection.astro';
+import CollectivePreview from '@/components/home/CollectivePreview.astro';
+import FeaturedExperiences from '@/components/home/FeaturedExperiences.astro';
+import TuscanyFocus from '@/components/home/TuscanyFocus.astro';
+import HomeCTA from '@/components/home/HomeCTA.astro';
+import { siteSettings, getFeaturedGuides } from '@/data/guides';
+import { client } from '@/sanity/client';
+import { featuredExperiencesQuery } from '@/sanity/queries';
+
+// Static data
+const featuredGuides = getFeaturedGuides();
+
+// Dynamic data from Sanity (only experiences)
+const featuredExperiences = await client.fetch(featuredExperiencesQuery);
+
+const siteUrl = import.meta.env.SITE_URL || 'https://outofthebox.tours';
+
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": siteSettings.siteName,
+  "url": siteUrl,
+  "description": siteSettings.defaultDescription,
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": `${siteUrl}/guides?q={search_term_string}`,
+    "query-input": "required name=search_term_string"
+  }
+};
+---
+
+<BaseLayout
+  title="OutOfTheBox Tours"
+  description={siteSettings.defaultDescription}
+  schema={schema}
+>
+  <Hero
+    tagline={siteSettings.tagline}
+    subclaim={siteSettings.subclaim}
+  />
+
+  <IntroSection
+    heading={siteSettings.introHeading}
+    paragraphs={siteSettings.introText}
+  />
+
+  <CollectivePreview guides={featuredGuides} />
+
+  <FeaturedExperiences experiences={featuredExperiences || []} />
+
+  <TuscanyFocus
+    heading={siteSettings.tuscanyFocusHeading}
+    paragraphs={siteSettings.tuscanyFocusText}
+  />
+
+  <HomeCTA
+    heading={siteSettings.homeCTAHeading}
+    text={siteSettings.homeCTAText}
+  />
+</BaseLayout>

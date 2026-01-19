@@ -1,0 +1,27 @@
+---
+import type { ExperienceCard as ExperienceCardType } from '@/sanity/types';
+import ExperienceCard from './ExperienceCard.astro';
+
+interface Props {
+  experiences: ExperienceCardType[];
+  columns?: 2 | 3;
+  class?: string;
+}
+
+const { experiences, columns = 3, class: className = '' } = Astro.props;
+
+const gridCols = {
+  2: 'md:grid-cols-2',
+  3: 'md:grid-cols-2 lg:grid-cols-3',
+};
+---
+
+{experiences.length > 0 ? (
+  <div class:list={['grid gap-8', gridCols[columns], className]}>
+    {experiences.map((experience) => (
+      <ExperienceCard experience={experience} />
+    ))}
+  </div>
+) : (
+  <p class="text-stone-500 text-center py-12">No experiences found.</p>
+)}

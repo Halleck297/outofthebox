@@ -1,0 +1,57 @@
+---
+import type { DestinationCard as DestinationCardType } from '@/sanity/types';
+import { urlFor } from '@/sanity/client';
+
+interface Props {
+  destination: DestinationCardType;
+  class?: string;
+}
+
+const { destination, class: className = '' } = Astro.props;
+
+const imageUrl = destination.heroImage?.asset
+  ? urlFor(destination.heroImage).width(600).height(400).format('webp').quality(80).url()
+  : null;
+---
+
+<a
+  href={`/destinations/${destination.slug}`}
+  class:list={['destination-card block group', className]}
+>
+  <article>
+    <!-- Image -->
+    <div class="relative overflow-hidden aspect-[3/2] bg-stone-100 mb-4">
+      {imageUrl ? (
+        <img
+          src={imageUrl}
+          alt={destination.heroImage?.alt || destination.name}
+          loading="lazy"
+          decoding="async"
+          class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+        />
+      ) : (
+        <div class="w-full h-full flex items-center justify-center text-stone-400">
+          <span class="text-4xl">🌍</span>
+        </div>
+      )}
+      <div class="absolute inset-0 bg-gradient-to-t from-stone-900/60 to-transparent" />
+      <div class="absolute bottom-4 left-4 right-4">
+        <h3 class="font-serif text-2xl text-white mb-1">
+          {destination.name}
+        </h3>
+        {destination.region && (
+          <p class="text-stone-200 text-sm">
+            {destination.region}
+          </p>
+        )}
+      </div>
+    </div>
+
+    <!-- Description -->
+    {destination.shortDescription && (
+      <p class="text-stone-600 text-sm line-clamp-2">
+        {destination.shortDescription}
+      </p>
+    )}
+  </article>
+</a>

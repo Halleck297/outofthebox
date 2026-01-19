@@ -1,0 +1,51 @@
+---
+import type { SanityImage } from '@/sanity/types';
+import { urlFor } from '@/sanity/client';
+
+interface Props {
+  image: SanityImage;
+  overlay?: 'none' | 'light' | 'dark' | 'gradient';
+  class?: string;
+}
+
+const {
+  image,
+  overlay = 'dark',
+  class: className = '',
+} = Astro.props;
+
+if (!image?.asset) {
+  return null;
+}
+
+const src = urlFor(image).width(1920).format('webp').quality(80).url();
+const lqip = image.asset?.metadata?.lqip;
+
+const overlays = {
+  none: '',
+  light: 'bg-white/30',
+  dark: 'bg-stone-900/40',
+  gradient: 'bg-gradient-to-b from-transparent via-stone-900/20 to-stone-900/60',
+};
+---
+
+<div
+  class:list={['background-image relative', className]}
+  style={`background-image: url(${lqip || src}); background-size: cover; background-position: center;`}
+>
+  <img
+    src={src}
+    alt={image.alt || ''}
+    loading="eager"
+    decoding="async"
+    class="absolute inset-0 w-full h-full object-cover"
+    onload="this.style.opacity='1'"
+    style="opacity: 0; transition: opacity 0.3s ease;"
+  />
+  {overlay !== 'none' && (
+    <div class:list={['absolute inset-0', overlays[overlay]]} />
+  )}
+  <div class="relative z-10">
+    <slot />
+  </div>
+</div>
